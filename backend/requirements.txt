@@ -1,0 +1,15 @@
+flask
+flask-cors
+pyjwt
+paho-mqtt
+torch
+torchvision
+facenet-pytorch
+numpy
+scipy
+scikit-learn
+matplotlib
+seaborn
+tqdm
+pymongo
+pillow

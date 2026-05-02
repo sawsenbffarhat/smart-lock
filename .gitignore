@@ -1,0 +1,22 @@
+# Virtual environments (both root and inside backend)
+.venv/
+venv/
+backend/venv/
+backend/.venv/
+
+# VSCode
+.vscode/
+
+# Dataset folder
+backend/dataset/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Model file
+backend/face_model.pkl
+
+# Environment variables
+.env
