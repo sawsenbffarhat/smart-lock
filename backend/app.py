@@ -47,6 +47,15 @@ CORS(app)
 SECRET_KEY = "smart_safe_secret_2024"
 COSINE_THRESHOLD = 0.60
 
+# ── Humidity thresholds ──────────────────────────────────────────────────────
+# Based on safe-storage research:
+#   < 45%  → Ideal: no risk to documents, metals, electronics
+#   45–65% → Warning: slow oxidation on metals, documents may curl over time
+#   60–75% → Danger: active corrosion, mold can begin growing on paper/leather
+#   > 75%  → Critical: rapid mold, severe corrosion, electronics damage
+HUMIDITY_WARNING  = 65.0   # % — alert user, recommend desiccant check
+HUMIDITY_CRITICAL = 75.0   # % — urgent alert, contents at immediate risk
+
 # HiveMQ Cloud (TLS)
 MQTT_BROKER = "fff3ee6e50da4b1db9eed783b4a72b85.s1.eu.hivemq.cloud"
 MQTT_PORT = 8883
@@ -216,10 +225,37 @@ def setup_mqtt():
                 try:
                     val = float(payload)
                     safe_state["humidity"] = val
+
+                    # ── Determine alert level ────────────────────────────────
+                    if val >= HUMIDITY_CRITICAL:
+                        level = "critical"
+                        reason = (
+                            f"Humidity {val:.1f}% exceeds critical threshold ({HUMIDITY_CRITICAL}%). "
+                            "Immediate risk of mold growth, metal corrosion and electronics damage."
+                        )
+                    elif val >= HUMIDITY_WARNING:
+                        level = "warning"
+                        reason = (
+                            f"Humidity {val:.1f}% exceeds warning threshold ({HUMIDITY_WARNING}%). "
+                            "Slow oxidation and document degradation may begin. Check desiccant."
+                        )
+                    else:
+                        level = "ok"
+                        reason = None
+
+                    safe_state["humidity_level"] = level
+                    safe_state["humidity_reason"] = reason
+
+                    # Persist to DB, including alert metadata
                     humidity_log_col.insert_one({
                         "value": val,
+                        "level": level,
+                        "reason": reason,
                         "timestamp": datetime.datetime.utcnow()
                     })
+
+                    if level != "ok":
+                        print(f"[HUMIDITY ALERT] {level.upper()} — {reason}")
                     print(f"[MQTT] Humidity saved: {val}%")
                 except ValueError:
                     print(f"[MQTT] Invalid humidity value: {payload}")
@@ -364,7 +400,40 @@ def open_safe():
 @app.route("/api/sensor", methods=["GET"])
 @require_token
 def sensor():
-    return jsonify(safe_state)
+    data = dict(safe_state)
+    # Compute live level in case state was set before thresholds were defined
+    h = data.get("humidity", 0.0)
+    if h >= HUMIDITY_CRITICAL:
+        data["humidity_level"]  = "critical"
+        data["humidity_reason"] = (
+            f"Humidity {h:.1f}% exceeds critical threshold ({HUMIDITY_CRITICAL}%). "
+            "Immediate risk of mold growth, metal corrosion and electronics damage."
+        )
+    elif h >= HUMIDITY_WARNING:
+        data["humidity_level"]  = "warning"
+        data["humidity_reason"] = (
+            f"Humidity {h:.1f}% exceeds warning threshold ({HUMIDITY_WARNING}%). "
+            "Slow oxidation and document degradation may begin. Check desiccant."
+        )
+    else:
+        data["humidity_level"]  = "ok"
+        data["humidity_reason"] = None
+    data["humidity_warning_threshold"]  = HUMIDITY_WARNING
+    data["humidity_critical_threshold"] = HUMIDITY_CRITICAL
+    return jsonify(data)
+
+@app.route("/api/humidity/alerts", methods=["GET"])
+@require_token
+def humidity_alerts():
+    """Return the last N humidity readings that triggered a warning or critical alert."""
+    limit = int(request.args.get("limit", 50))
+    cursor = humidity_log_col.find(
+        {"level": {"$in": ["warning", "critical"]}},
+        {"_id": 0}
+    ).sort("timestamp", -1).limit(limit)
+    alerts = list(cursor)
+    alerts.reverse()
+    return jsonify(alerts)
 
 @app.route("/api/ai/status", methods=["GET"])
 @require_token

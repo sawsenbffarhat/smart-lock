@@ -1,0 +1,198 @@
+{
+  "accuracy": 0.8947,
+  "precision": 0.9248,
+  "recall": 0.8947,
+  "f1": 0.8984,
+  "avg_latency_ms": 78.19,
+  "min_latency_ms": 43.87,
+  "max_latency_ms": 172.85,
+  "std_latency_ms": 29.78,
+  "fps": 12.79,
+  "face_detection_rate_pct": 100.0,
+  "total_samples": 19,
+  "enrolled_samples": 14,
+  "unknown_samples": 5,
+  "no_face_detected": 0,
+  "model_size_mb": 106.47,
+  "ram_model_usage_mb": 221.8,
+  "ram_total_process_mb": 601.7,
+  "device": "cpu",
+  "threshold_used": 0.6,
+  "enrolled_persons": [
+    "rami ben farhat",
+    "sawsen ben farhat"
+  ],
+  "per_image": [
+    {
+      "filename": "ak7el.jpg",
+      "true_label": "rami ben farhat",
+      "prediction": "unknown",
+      "similarity": 0.4897,
+      "correct": false,
+      "latency_ms": 172.85,
+      "face_found": true
+    },
+    {
+      "filename": "grown one.jpg",
+      "true_label": "rami ben farhat",
+      "prediction": "rami ben farhat",
+      "similarity": 0.8417,
+      "correct": true,
+      "latency_ms": 46.47,
+      "face_found": true
+    },
+    {
+      "filename": "happy.jpg",
+      "true_label": "rami ben farhat",
+      "prediction": "rami ben farhat",
+      "similarity": 0.7729,
+      "correct": true,
+      "latency_ms": 90.91,
+      "face_found": true
+    },
+    {
+      "filename": "rami with pc.jpg",
+      "true_label": "rami ben farhat",
+      "prediction": "rami ben farhat",
+      "similarity": 0.7517,
+      "correct": true,
+      "latency_ms": 96.57,
+      "face_found": true
+    },
+    {
+      "filename": "20250429_140042.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.7185,
+      "correct": true,
+      "latency_ms": 106.15,
+      "face_found": true
+    },
+    {
+      "filename": "WIN_20260504_18_30_33_Pro.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.714,
+      "correct": true,
+      "latency_ms": 85.29,
+      "face_found": true
+    },
+    {
+      "filename": "WIN_20260504_18_30_37_Pro.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.7534,
+      "correct": true,
+      "latency_ms": 77.04,
+      "face_found": true
+    },
+    {
+      "filename": "WIN_20260504_18_30_44_Pro.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.687,
+      "correct": true,
+      "latency_ms": 73.17,
+      "face_found": true
+    },
+    {
+      "filename": "WIN_20260504_18_30_46_Pro.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.6539,
+      "correct": true,
+      "latency_ms": 81.88,
+      "face_found": true
+    },
+    {
+      "filename": "deutch.jpeg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.717,
+      "correct": true,
+      "latency_ms": 92.3,
+      "face_found": true
+    },
+    {
+      "filename": "istanbul.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "unknown",
+      "similarity": 0.5854,
+      "correct": false,
+      "latency_ms": 92.81,
+      "face_found": true
+    },
+    {
+      "filename": "other day.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.6931,
+      "correct": true,
+      "latency_ms": 84.0,
+      "face_found": true
+    },
+    {
+      "filename": "sawsen with hat.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.6679,
+      "correct": true,
+      "latency_ms": 51.81,
+      "face_found": true
+    },
+    {
+      "filename": "\u0633\u0636\u0626\u0633.jpg",
+      "true_label": "sawsen ben farhat",
+      "prediction": "sawsen ben farhat",
+      "similarity": 0.6966,
+      "correct": true,
+      "latency_ms": 87.92,
+      "face_found": true
+    },
+    {
+      "filename": "Abdel_Nasser_Assidi_0002.jpg",
+      "true_label": "unknown",
+      "prediction": "unknown",
+      "similarity": 0.221,
+      "correct": true,
+      "latency_ms": 56.78,
+      "face_found": true
+    },
+    {
+      "filename": "Abid_Hamid_Mahmud_Al-Tikriti_0001.jpg",
+      "true_label": "unknown",
+      "prediction": "unknown",
+      "similarity": 0.0759,
+      "correct": true,
+      "latency_ms": 47.41,
+      "face_found": true
+    },
+    {
+      "filename": "Ahmed_Ahmed_0001.jpg",
+      "true_label": "unknown",
+      "prediction": "unknown",
+      "similarity": 0.163,
+      "correct": true,
+      "latency_ms": 47.64,
+      "face_found": true
+    },
+    {
+      "filename": "Amanda_Coetzer_0001.jpg",
+      "true_label": "unknown",
+      "prediction": "unknown",
+      "similarity": 0.0243,
+      "correct": true,
+      "latency_ms": 43.87,
+      "face_found": true
+    },
+    {
+      "filename": "Amelia_Vega_0007.jpg",
+      "true_label": "unknown",
+      "prediction": "unknown",
+      "similarity": 0.1563,
+      "correct": true,
+      "latency_ms": 50.76,
+      "face_found": true
+    }
+  ]
+}

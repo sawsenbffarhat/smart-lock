@@ -9,7 +9,7 @@ backend/.venv/
 
 # Dataset folder
 backend/dataset/
-
+backend/test_set
 # Python cache
 __pycache__/
 *.pyc

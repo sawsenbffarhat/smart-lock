@@ -44,6 +44,49 @@ const Icon = ({ name, size = 18, color = "currentColor" }) => {
   );
 };
 
+// ─── Humidity thresholds (must match app.py) ─────────────────────────────
+const HUMIDITY_WARNING  = 65;
+const HUMIDITY_CRITICAL = 75;
+
+// ─── Humidity Alert Banner ────────────────────────────────────────────────
+function HumidityAlertBanner({ humidity }) {
+  const [dismissed, setDismissed] = useState(null);
+
+  if (!humidity || humidity < HUMIDITY_WARNING) return null;
+
+  const isCritical = humidity >= HUMIDITY_CRITICAL;
+  const level = isCritical ? "critical" : "warning";
+  const key   = `${level}-${Math.floor(humidity)}`;
+
+  if (dismissed === key) return null;
+
+  const border = isCritical ? "#dc2626" : "#f59e0b";
+  const color  = isCritical ? "#fca5a5" : "#fde68a";
+  const msg    = isCritical
+    ? `🚨 CRITICAL ${humidity.toFixed(1)}% — mold & corrosion risk. Replace desiccant immediately.`
+    : `⚠️ WARNING ${humidity.toFixed(1)}% — check desiccant bag soon.`;
+
+  return (
+    <div style={{
+      position: "fixed", top: 10, left: "50%", transform: "translateX(-50%)",
+      zIndex: 2000, display: "flex", alignItems: "center", gap: 8,
+      background: isCritical ? "#1a0505" : "#1a1200",
+      border: `1px solid ${border}`,
+      borderRadius: 20, padding: "5px 12px 5px 12px",
+      fontFamily: "'Courier New', monospace",
+      boxShadow: `0 0 10px ${border}50`,
+      animation: "hBannerIn .25s ease", whiteSpace: "nowrap",
+    }}>
+      <style>{`@keyframes hBannerIn { from{opacity:0;transform:translateX(-50%) translateY(-6px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }`}</style>
+      <span style={{ color, fontSize: 11, fontWeight: 700, letterSpacing: 0.4 }}>{msg}</span>
+      <button onClick={() => setDismissed(key)} style={{
+        background: "none", border: "none", color: `${color}70`,
+        cursor: "pointer", fontSize: 14, lineHeight: 1, padding: 0,
+      }}>×</button>
+    </div>
+  );
+}
+
 // ─── Toast ────────────────────────────────────────────────────────────────
 function Toast({ toasts }) {
   return (
@@ -172,12 +215,29 @@ function Sidebar({ page, setPage, user, onLogout, safeState }) {
 // ─── Dashboard (with humidity chart) ──────────────────────────────────────
 function Dashboard({ sensor, safeState, toast, humidityHistory }) {
   const humid = sensor.humidity ?? 0;
-  
-  const humidColor = humid > 70 ? "#f87171" : humid > 50 ? "#fbbf24" : "#4ade80";
+
+  // Colour follows the three-zone model
+  const humidColor =
+    humid >= HUMIDITY_CRITICAL ? "#dc2626" :
+    humid >= HUMIDITY_WARNING  ? "#f59e0b" : "#4ade80";
+
+  const humidLabel =
+    humid >= HUMIDITY_CRITICAL ? "CRITICAL" :
+    humid >= HUMIDITY_WARNING  ? "WARNING"  : "SAFE";
+
+  const humidDesc =
+    humid >= HUMIDITY_CRITICAL
+      ? `>${HUMIDITY_CRITICAL}% — mold, corrosion & electronics risk`
+      : humid >= HUMIDITY_WARNING
+      ? `>${HUMIDITY_WARNING}% — oxidation & document degradation risk`
+      : `<${HUMIDITY_WARNING}% — no damage risk`;
+
   return (
     <div>
       <h2 style={{ color: "#e2e8f0", fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Dashboard</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px,1fr))", gap: 16, marginBottom: 24 }}>
+
+        {/* Safe status */}
         <div style={{ background: "#0d1117", border: "1px solid #161b22", borderRadius: 10, padding: 18 }}>
           <div style={{ color: "#4b5563", fontSize: 11, letterSpacing: 2 }}>SAFE STATUS</div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8 }}>
@@ -186,13 +246,49 @@ function Dashboard({ sensor, safeState, toast, humidityHistory }) {
           </div>
           <div style={{ color: "#4b5563", fontSize: 11, marginTop: 8 }}>Updated {sensor.last_updated ? new Date(sensor.last_updated).toLocaleTimeString() : "—"}</div>
         </div>
-        <div style={{ background: "#0d1117", border: "1px solid #161b22", borderRadius: 10, padding: 18 }}>
-          <div style={{ color: "#4b5563", fontSize: 11, letterSpacing: 2 }}>HUMIDITY</div>
-          <div style={{ fontSize: 36, fontWeight: 700, color: humidColor, marginTop: 8 }}>{humid.toFixed(1)}<span style={{ fontSize: 16 }}>%</span></div>
-          <div style={{ marginTop: 8, height: 4, background: "#1f2937", borderRadius: 2 }}>
-            <div style={{ height: "100%", width: `${Math.min(humid, 100)}%`, background: humidColor, borderRadius: 2, transition: "width .5s" }} />
+
+        {/* Humidity card — now with 3-zone gauge */}
+        <div style={{
+          background: "#0d1117",
+          border: `1px solid ${humid >= HUMIDITY_CRITICAL ? "#dc262640" : humid >= HUMIDITY_WARNING ? "#f59e0b40" : "#161b22"}`,
+          borderRadius: 10, padding: 18,
+          boxShadow: humid >= HUMIDITY_CRITICAL ? "0 0 16px #dc262620" : humid >= HUMIDITY_WARNING ? "0 0 12px #f59e0b15" : "none",
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ color: "#4b5563", fontSize: 11, letterSpacing: 2 }}>HUMIDITY</div>
+            <div style={{
+              fontSize: 10, fontWeight: 700, letterSpacing: 1,
+              color: humidColor,
+              background: `${humidColor}15`,
+              border: `1px solid ${humidColor}40`,
+              borderRadius: 4, padding: "2px 7px",
+            }}>{humidLabel}</div>
           </div>
+          <div style={{ fontSize: 36, fontWeight: 700, color: humidColor, marginTop: 8 }}>
+            {humid.toFixed(1)}<span style={{ fontSize: 16 }}>%</span>
+          </div>
+          {/* 3-zone segmented bar */}
+          <div style={{ marginTop: 10, position: "relative", height: 6, borderRadius: 3, overflow: "hidden",
+            background: "linear-gradient(to right, #4ade80 0%, #4ade80 60%, #f59e0b 60%, #f59e0b 75%, #dc2626 75%, #dc2626 100%)" }}>
+            {/* indicator */}
+            <div style={{
+              position: "absolute", top: -2, bottom: -2,
+              left: `${Math.min(humid, 100)}%`, transform: "translateX(-50%)",
+              width: 3, background: "#fff", borderRadius: 2,
+              boxShadow: `0 0 4px ${humidColor}`,
+              transition: "left .5s",
+            }} />
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 9, color: "#4b5563" }}>
+            <span>0%</span><span style={{ color: "#4ade8080" }}>Safe &lt;{HUMIDITY_WARNING}%</span>
+            <span style={{ color: "#f59e0b80" }}>{HUMIDITY_WARNING}%</span>
+            <span style={{ color: "#dc262680" }}>{HUMIDITY_CRITICAL}%</span>
+            <span>100%</span>
+          </div>
+          <div style={{ color: `${humidColor}bb`, fontSize: 11, marginTop: 6 }}>{humidDesc}</div>
         </div>
+
+        {/* MQTT feed */}
         <div style={{ background: "#0d1117", border: "1px solid #161b22", borderRadius: 10, padding: 18 }}>
           <div style={{ color: "#4b5563", fontSize: 11, letterSpacing: 2 }}>MQTT FEED</div>
           <div style={{ color: "#4ade80", fontSize: 12, marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
@@ -200,15 +296,18 @@ function Dashboard({ sensor, safeState, toast, humidityHistory }) {
           </div>
         </div>
       </div>
+
+      {/* Humidity history chart */}
       <div style={{ background: "#0d1117", border: "1px solid #161b22", borderRadius: 10, padding: 18 }}>
-        <div style={{ color: "#4b5563", fontSize: 11, letterSpacing: 2 }}>HUMIDITY OVER TIME (LAST 10 READINGS)</div>
-        <div style={{ marginTop: 12, height: 200 }}>
+        <div style={{ color: "#4b5563", fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>HUMIDITY OVER TIME (LAST 10 READINGS)</div>
+        <div style={{ height: 200 }}>
           {humidityHistory.length > 1 ? (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={humidityHistory}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
                 <XAxis dataKey="t" tick={{ fill: "#4b5563", fontSize: 10 }} />
                 <YAxis domain={[0, 100]} tick={{ fill: "#4b5563", fontSize: 10 }} />
+                {/* Reference lines for thresholds */}
                 <Tooltip contentStyle={{ background: "#111827", border: "1px solid #1f2937", color: "#e2e8f0", fontSize: 12 }} />
                 <Line type="monotone" dataKey="v" stroke="#3b82f6" dot={false} strokeWidth={2} />
               </LineChart>
@@ -216,6 +315,12 @@ function Dashboard({ sensor, safeState, toast, humidityHistory }) {
           ) : (
             <div style={{ color: "#374151", fontSize: 13, textAlign: "center", paddingTop: 60 }}>Waiting for humidity data...</div>
           )}
+        </div>
+        {/* Legend */}
+        <div style={{ display: "flex", gap: 16, marginTop: 10, fontSize: 11 }}>
+          <span style={{ color: "#4ade80" }}>■ Safe (&lt;{HUMIDITY_WARNING}%)</span>
+          <span style={{ color: "#f59e0b" }}>■ Warning ({HUMIDITY_WARNING}–{HUMIDITY_CRITICAL}%)</span>
+          <span style={{ color: "#dc2626" }}>■ Critical (&gt;{HUMIDITY_CRITICAL}%)</span>
         </div>
       </div>
     </div>
@@ -685,7 +790,18 @@ export default function App() {
     } else if (topic === "safe/sensor/humidity") {
       const v = parseFloat(val);
       if (!isNaN(v)) {
-        setSensor(s => ({ ...s, humidity: v, last_updated: new Date().toISOString() }));
+        setSensor(s => {
+          // Fire toast only when crossing a threshold (not on every reading)
+          const prev = s.humidity ?? 0;
+          if (v >= HUMIDITY_CRITICAL && prev < HUMIDITY_CRITICAL) {
+            toast(`🚨 CRITICAL humidity: ${v.toFixed(1)}% — contents at immediate risk!`, "error");
+          } else if (v >= HUMIDITY_WARNING && prev < HUMIDITY_WARNING) {
+            toast(`⚠️ WARNING humidity: ${v.toFixed(1)}% — check desiccant bag`, "info");
+          } else if (v < HUMIDITY_WARNING && prev >= HUMIDITY_WARNING) {
+            toast(`✅ Humidity back to safe level: ${v.toFixed(1)}%`, "success");
+          }
+          return { ...s, humidity: v, last_updated: new Date().toISOString() };
+        });
         setHumidityHistory(prev => {
           const newEntry = { t: new Date().toLocaleTimeString(), v };
           const updated = [...prev, newEntry];
@@ -734,6 +850,7 @@ export default function App() {
   return (
     <div style={{ display: "flex", minHeight: "100vh", background: "#070b11", fontFamily: "'Courier New', monospace", color: "#e2e8f0" }}>
       <style>{`@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} } @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} } * { box-sizing: border-box; }`}</style>
+      <HumidityAlertBanner humidity={sensor.humidity} />
       <Sidebar page={page} setPage={setPage} user={auth} onLogout={logout} safeState={safeState} />
       <main style={{ flex: 1, padding: "28px 32px", overflowY: "auto", animation: "fadeIn .3s ease" }}>
         {page === "dashboard" && <Dashboard {...pageProps} toast={toast} />}
